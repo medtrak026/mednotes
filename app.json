@@ -20,14 +20,14 @@
     },
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "com.mednotes.app"
+      "bundleIdentifier": "com.mednotesgh.app"
     },
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#0D9488"
       },
-      "package": "com.mednotes.app",
+      "package": "com.mednotesgh.app",
       "backgroundColor": "#000000",
       "allowBackup": false
     },
@@ -49,6 +49,12 @@
         "projectId": "731fd7a9-bc1f-4a32-8a9a-26a20f35ca36"
       }
     },
-    "owner": "mednotes075"
+    "owner": "mednotes075",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/731fd7a9-bc1f-4a32-8a9a-26a20f35ca36"
+    }
   }
 }
