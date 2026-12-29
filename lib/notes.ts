@@ -1,22 +1,26 @@
 import type { Node } from '@/components/NoteRenderer';
 import { findTopic } from '@/lib/catalog';
+import { FREE_LOADERS } from '@/lib/freeNotes';
+import { readDownloaded } from '@/lib/downloads';
 
 export type Note = { id: string; title: string; doc: { content: Node[] } };
 
-// Notes bundled inside the app for now (prototype). Keyed by the topic id from lib/catalog.ts.
-// LATER: the app downloads a note from the backend on tap and stores it on the device under
-// the same id; getNote() will then read the downloaded copy instead of this bundled map.
-// eslint-disable-next-line @typescript-eslint/no-require-imports
-const coronary = require('../assets/notes/coronary-artery-disease.json');
-// eslint-disable-next-line @typescript-eslint/no-require-imports
-const hypertension = require('../assets/notes/hypertension.json');
-const BUNDLED: Record<string, { doc: { content: Node[] } }> = {
-  'coronary-artery-disease': coronary,
-  hypertension,
-};
+export const isFreeBundled = (id: string) => Object.prototype.hasOwnProperty.call(FREE_LOADERS, id);
 
-export const hasNote = (id: string) => !!BUNDLED[id];
+// Free bundled notes only (synchronous). Paid notes come from the device's downloads: see loadNote().
 export function getNote(id?: string): Note | undefined {
-  if (!id || !BUNDLED[id]) return undefined;
-  return { id, title: findTopic(id)?.title ?? 'Note', doc: BUNDLED[id].doc };
+  if (!id || !isFreeBundled(id)) return undefined;
+  return { id, title: findTopic(id)?.title ?? 'Note', doc: FREE_LOADERS[id]().doc };
 }
+export const hasNote = isFreeBundled;
+
+// The note's content from this phone: bundled free note, or a downloaded copy. null = not on the phone.
+export async function loadNote(id: string): Promise<Note | null> {
+  const free = getNote(id);
+  if (free) return free;
+  const local = await readDownloaded(id);
+  return local ? { id, title: findTopic(id)?.title ?? 'Note', doc: local.doc } : null;
+}
+
+export const listNotes = (): { id: string; title: string; section: string }[] =>
+  Object.keys(FREE_LOADERS).map((id) => ({ id, title: findTopic(id)?.title ?? id, section: findTopic(id)?.section ?? '' }));

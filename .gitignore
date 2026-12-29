@@ -11,8 +11,8 @@ expo-env.d.ts
 *.p12
 *.key
 *.mobileprovision
-android/
-ios/
+/android/
+/ios/
 
 # Secrets. Never commit these.
 .env
@@ -23,3 +23,9 @@ ios/
 npm-debug.*
 .DS_Store
 *.log
+
+# secrets and signing keys: never back these up to GitHub
+*.keystore
+*.jks
+*service-account*.json
+secrets/

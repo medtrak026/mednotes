@@ -108,7 +108,7 @@ export function makeStyles(theme: Theme, fontFamily: string): StyleSet {
       fontFamily,
     },
     btn: (color?: string) => ({
-      backgroundColor: color || theme.accent,
+      backgroundColor: color || (theme.buttonFill ?? theme.accent),
       borderRadius: 12,
       paddingVertical: 14,
       paddingHorizontal: 20,

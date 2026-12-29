@@ -7,6 +7,7 @@ import { OptionRow } from '@/components/OptionRow';
 import { ReaderPreview } from '@/components/ReaderPreview';
 import { useReaderPrefs } from '@/hooks/useReaderPrefs';
 import { READER_THEMES, READER_THEME_LABELS, type ReaderThemeId } from '@/lib/reader';
+import { Ink } from '@/components/Surface';
 
 export default function ReaderThemeScreen() {
   const { S } = useTheme();
@@ -27,7 +28,7 @@ export default function ReaderThemeScreen() {
                 <View style={{ width: 44, height: 44, borderRadius: 12, backgroundColor: th.bg, borderWidth: 1, borderColor: T.border, alignItems: 'center', justifyContent: 'center' }}>
                   <Text style={{ color: th.head, fontWeight: '800', fontSize: 16 }}>Aa</Text>
                 </View>
-                <Text style={{ marginLeft: 14, fontSize: 16, fontWeight: '700', color: T.text, fontFamily }}>{READER_THEME_LABELS[id]}</Text>
+                <Ink style={{ marginLeft: 14, fontSize: 16, fontWeight: '700' }}>{READER_THEME_LABELS[id]}</Ink>
               </View>
             </OptionRow>
           );

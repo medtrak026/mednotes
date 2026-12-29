@@ -17,6 +17,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useTheme } from '@/theme/styles';
 import { BackButton } from '@/components/ui';
+import { Ink, Surface, useLook } from '@/components/Surface';
 
 type Announcement = {
   title: string;
@@ -35,6 +36,7 @@ const ANNOUNCEMENTS: Announcement[] = [
 export default function UpdatesScreen() {
   const { S } = useTheme();
   const { T, fontFamily } = S;
+  const look = useLook('card');
 
   return (
     <SafeAreaView style={S.app} edges={['top']}>
@@ -58,33 +60,31 @@ export default function UpdatesScreen() {
         </Text>
 
         {ANNOUNCEMENTS.map((a, i) => (
-          <View key={i} style={S.card}>
+          <Surface key={i} style={{ padding: 16, marginBottom: 12 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-              <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: T.accent }} />
-              <Text style={{ fontSize: 15, fontWeight: '800', color: T.text, fontFamily }}>
+              <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: look.colored ? look.fg : T.accent }} />
+              <Ink style={{ fontSize: 15, fontWeight: '800' }}>
                 {a.title}
-              </Text>
+              </Ink>
             </View>
 
             {a.date ? (
-              <Text style={{ fontSize: 11, color: T.muted, marginTop: 4, marginLeft: 16, fontFamily }}>
+              <Ink muted style={{ fontSize: 11, marginTop: 4, marginLeft: 16 }}>
                 {a.date}
-              </Text>
+              </Ink>
             ) : null}
 
-            <Text
+            <Ink muted
               style={{
                 fontSize: 13,
-                color: T.muted,
                 lineHeight: 20,
                 marginTop: 8,
                 marginLeft: 16,
-                fontFamily,
               }}
             >
               {a.body}
-            </Text>
-          </View>
+            </Ink>
+          </Surface>
         ))}
       </ScrollView>
     </SafeAreaView>

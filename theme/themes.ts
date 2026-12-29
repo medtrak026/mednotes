@@ -1,12 +1,8 @@
 // theme/themes.ts
 //
-// All 14 PulseTrak themes.
-// Pure data. No React, no platform calls.
-//
-// Free tier: Midnight and Charcoal. Every other theme is premium.
-// The `premium` flag on each entry is the single source of truth for that;
-// the themes screen and usePremiumEnforcer both read it, so adding a free
-// theme later means flipping one boolean here and nothing else.
+// The app themes. Pure data. No React, no platform calls.
+// The `premium` flag on each entry is the single source of truth for what is free;
+// the themes screen and usePremiumEnforcer both read it.
 
 export interface Theme {
   label: string;
@@ -48,9 +44,34 @@ export interface Theme {
    *  white, which works while accent is a saturated hue. A minimal theme has a
    *  near white accent, so anything drawn on it must flip to dark instead. */
   onAccent?: string;
+  /** Set by Dark Mode OLED: fill for cards and for buttons. A theme with cardFill ignores the card mode. */
+  cardFill?: string;
+  buttonFill?: string;
 }
 
 export const THEMES = {
+  qt_midnight: {
+    label: 'Joy',
+    preview: ['#0B1120', '#14B8A6'],
+    bg: '#0B1120', card: '#162032', cardLight: '#1E2B44',
+    accent: '#14B8A6', accentLight: '#2DD4BF', accentDim: '#14B8A622',
+    text: '#FFFFFF', muted: '#94A3B8', border: '#24324B',
+    statusBg: '#0B1120', navBg: '#0F172A',
+    premium: false,
+    pill: '#134E4A', pillText: '#5EEAD4', onAccent: '#FFFFFF',
+    cardBorder: false, glow: false, iconChrome: 'boxed',
+  },
+  qt_obsidian: {
+    label: 'Obsidian Gold 1',
+    preview: ['#11100D', '#F59E0B'],
+    bg: '#11100D', card: '#1C1914', cardLight: '#29251D',
+    accent: '#F59E0B', accentLight: '#FBBF24', accentDim: '#F59E0B22',
+    text: '#FFFFFF', muted: '#A8A29E', border: '#332C1E',
+    statusBg: '#11100D', navBg: '#16130F',
+    premium: false,
+    pill: '#3D2A0B', pillText: '#FCD34D', onAccent: '#FFFFFF',
+    cardBorder: false, glow: false, iconChrome: 'boxed',
+  },
   midnight: {
     label: 'Midnight',
     preview: ['#0B1F3A', '#0D9488'],
@@ -63,57 +84,49 @@ export const THEMES = {
     // fill alone, and the hero card no longer glows. The teal accent survives
     // only where it means something, such as the ring on the next dose.
   },
-  charcoal: {
-    // Minimal, warm near black. Colour is reserved for meaning only: green for
-    // a taken dose, red for overdue, amber for the adherence ring. Nothing is
-    // tinted for decoration, so the things that matter are the only things that
-    // carry colour. `accent` is an off white, which is why borders and active
-    // states read as clean light strokes rather than a brand hue.
-    label: 'Charcoal',
-    preview: ['#1F1E1D', '#EDEDEB'],
-    bg: '#1F1E1D', card: '#2B2A28', cardLight: '#35342F',
-    accent: '#EDEDEB', accentLight: '#FFFFFF', accentDim: '#EDEDEB1A',
-    text: '#F5F4F0', muted: '#8C8B87', border: '#35342F',
-    statusBg: '#1F1E1D', navBg: '#1F1E1D',
+  dark_oled: {
+    label: 'Dark Mode OLED',
+    preview: ['#000000', '#141414'],
+    bg: '#000000', card: '#141414', cardLight: '#1E1E1E',
+    accent: '#FFFFFF', accentLight: '#FFFFFF', accentDim: '#FFFFFF1A',
+    text: '#FFFFFF', muted: '#9CA3AF', border: '#262626',
+    statusBg: '#000000', navBg: '#0A0A0A',
     premium: false,
-    // Faded wash of the accent, matching the "3d left" chip, not a black block.
-    pill: '#EDEDEB24',
-    pillText: '#EDEDEB',
-    onAccent: '#1F1E1D',
+    pill: '#262626', pillText: '#FFFFFF', onAccent: '#FFFFFF',
+    cardBorder: true,
+    cardFill: '#141414', buttonFill: '#2E2E2E',
   },
-  grey: {
-    // Built from an Android keyboard: a dark slate body with the keys sitting
-    // one clear step above it. Like Charcoal it carries no brand hue at all;
-    // the accent is its own cool off white, so colour is left to the things
-    // that mean something.
-    label: 'Grey',
-    preview: ['#26282B', '#E3E5E8'],
-    bg: '#26282B', card: '#3C4045', cardLight: '#4C5157',
-    accent: '#E3E5E8', accentLight: '#FFFFFF', accentDim: '#E3E5E81A',
-    text: '#E8EAED', muted: '#9AA0A6', border: '#4C5157',
-    statusBg: '#26282B', navBg: '#26282B',
-    premium: true,
-    // Faded wash of the accent, the way the "3d left" chip fades its own
-    // colour, rather than a hard black block.
-    pill: '#E3E5E824',
-    pillText: '#E3E5E8',
-    onAccent: '#26282B',
+  oled_pink: {
+    label: 'OLED Pink',
+    preview: ['#000000', '#DB2777'],
+    bg: '#000000', card: '#0A0407', cardLight: '#160A10',
+    accent: '#DB2777', accentLight: '#F472B6', accentDim: '#DB277724',
+    text: '#FFFFFF', muted: '#D1A3B8', border: '#2A2A2A',
+    statusBg: '#000000', navBg: '#050204',
+    premium: false,
+    pill: '#DB277730', pillText: '#F9A8D4', onAccent: '#FFFFFF',
+    cardBorder: false,
   },
-  espresso: {
-    // The brown from the old Beige accent, turned inside out: instead of one
-    // clay chip on pale paper, the whole surface carries that hue, layered the
-    // way Charcoal layers its greys. The accent is a warm cream, its own
-    // version of white, so no second colour competes with the browns.
-    label: 'Espresso',
-    preview: ['#241C15', '#E8D5B7'],
-    bg: '#241C15', card: '#33271D', cardLight: '#3E3122',
-    accent: '#E8D5B7', accentLight: '#F5E9D6', accentDim: '#E8D5B71A',
-    text: '#F2EAE0', muted: '#9A8974', border: '#3E3122',
-    statusBg: '#241C15', navBg: '#241C15',
-    premium: true,
-    pill: '#E8D5B724',
-    pillText: '#E8D5B7',
-    onAccent: '#241C15',
+  oled_rose: {
+    label: 'OLED Rose',
+    preview: ['#000000', '#E11D48'],
+    bg: '#000000', card: '#0A0405', cardLight: '#17090C',
+    accent: '#E11D48', accentLight: '#FB7185', accentDim: '#E11D4824',
+    text: '#FFFFFF', muted: '#D4A5AD', border: '#2A2A2A',
+    statusBg: '#000000', navBg: '#050203',
+    premium: false,
+    pill: '#E11D4830', pillText: '#FDA4AF', onAccent: '#FFFFFF',
+    cardBorder: false,
+  },
+  obsidian_gold: {
+    label: 'Obsidian Gold 2',
+    preview: ['#11100D', '#B48A1E'],
+    bg: '#11100D', card: '#1C1914', cardLight: '#29251D',
+    accent: '#D4AF37', accentLight: '#F59E0B', accentDim: '#D4AF3724',
+    text: '#FFFFFF', muted: '#E5DCC5', border: '#2A2A2A',
+    statusBg: '#11100D', navBg: '#16130F',
+    premium: false,
+    pill: '#FFFFFF24', pillText: '#FFFFFF', onAccent: '#FFFFFF',
   },
   obsidian: {
     label: 'Obsidian',
@@ -145,7 +158,7 @@ export const THEMES = {
     premium: true,
   },
   violet: {
-    label: 'Violet',
+    label: 'Rejoice',
     preview: ['#120A2A', '#8B5CF6'],
     bg: '#120A2A', card: '#1E1040', cardLight: '#2A1858',
     accent: '#8B5CF6', accentLight: '#A78BFA', accentDim: '#8B5CF620',
@@ -154,7 +167,7 @@ export const THEMES = {
     premium: true,
   },
   slate: {
-    label: 'Slate',
+    label: 'Safiya',
     preview: ['#1E2430', '#38BDF8'],
     bg: '#1E2430', card: '#28303E', cardLight: '#323D4E',
     accent: '#38BDF8', accentLight: '#7DD3FC', accentDim: '#38BDF820',
@@ -183,7 +196,7 @@ export const THEMES = {
     premium: true,
   },
   graphite: {
-    label: 'Graphite',
+    label: 'Maddy',
     preview: ['#18181B', '#A3E635'],
     bg: '#18181B', card: '#27272A', cardLight: '#3F3F46',
     accent: '#A3E635', accentLight: '#BEF264', accentDim: '#A3E63520',
@@ -205,7 +218,7 @@ export const THEMES = {
     onAccent: '#1E1B2E',
   },
   ocean: {
-    label: 'Ocean',
+    label: 'Giveon',
     preview: ['#03111F', '#06B6D4'],
     bg: '#03111F', card: '#062233', cardLight: '#0A3348',
     accent: '#06B6D4', accentLight: '#22D3EE', accentDim: '#06B6D420',
@@ -214,6 +227,76 @@ export const THEMES = {
     premium: true,
     // Accent is light, so anything drawn on an accent fill must go dark.
     onAccent: '#0C1929',
+  },
+  indigo_night: {
+    label: 'Indigo',
+    preview: ['#0E0D24', '#3730A3'],
+    bg: '#0E0D24', card: '#1B1940', cardLight: '#262357',
+    accent: '#3730A3', accentLight: '#6366F1', accentDim: '#3730A330',
+    text: '#FFFFFF', muted: '#A5A3C9', border: '#2A2760',
+    statusBg: '#0E0D24', navBg: '#1B1940',
+    premium: false,
+    onAccent: '#FFFFFF', cardBorder: false, glow: false,
+  },
+  sapphire: {
+    label: 'Sapphire',
+    preview: ['#0A1226', '#1D4ED8'],
+    bg: '#0A1226', card: '#132042', cardLight: '#1C2E5C',
+    accent: '#1D4ED8', accentLight: '#60A5FA', accentDim: '#1D4ED830',
+    text: '#FFFFFF', muted: '#9DB0D4', border: '#213562',
+    statusBg: '#0A1226', navBg: '#132042',
+    premium: false,
+    onAccent: '#FFFFFF', cardBorder: false, glow: false,
+  },
+  deep_teal: {
+    label: 'Deep Teal',
+    preview: ['#061A19', '#0F766E'],
+    bg: '#061A19', card: '#0D2C2A', cardLight: '#133D3A',
+    accent: '#0F766E', accentLight: '#2DD4BF', accentDim: '#0F766E30',
+    text: '#FFFFFF', muted: '#93B8B4', border: '#184743',
+    statusBg: '#061A19', navBg: '#0D2C2A',
+    premium: false,
+    onAccent: '#FFFFFF', cardBorder: false, glow: false,
+  },
+  forest: {
+    label: 'Forest',
+    preview: ['#061A12', '#047857'],
+    bg: '#061A12', card: '#0C2C1F', cardLight: '#123D2C',
+    accent: '#047857', accentLight: '#34D399', accentDim: '#04785730',
+    text: '#FFFFFF', muted: '#93B8A6', border: '#174834',
+    statusBg: '#061A12', navBg: '#0C2C1F',
+    premium: false,
+    onAccent: '#FFFFFF', cardBorder: false, glow: false,
+  },
+  crimson: {
+    label: 'Crimson',
+    preview: ['#1C0808', '#B91C1C'],
+    bg: '#1C0808', card: '#2E1010', cardLight: '#401818',
+    accent: '#B91C1C', accentLight: '#F87171', accentDim: '#B91C1C30',
+    text: '#FFFFFF', muted: '#C9A0A0', border: '#4A1C1C',
+    statusBg: '#1C0808', navBg: '#2E1010',
+    premium: false,
+    onAccent: '#FFFFFF', cardBorder: false, glow: false,
+  },
+  plum: {
+    label: 'Plum',
+    preview: ['#15081F', '#7E22CE'],
+    bg: '#15081F', card: '#251036', cardLight: '#33184A',
+    accent: '#7E22CE', accentLight: '#C084FC', accentDim: '#7E22CE30',
+    text: '#FFFFFF', muted: '#B7A0C9', border: '#3D1C58',
+    statusBg: '#15081F', navBg: '#251036',
+    premium: false,
+    onAccent: '#FFFFFF', cardBorder: false, glow: false,
+  },
+  espresso: {
+    label: 'Espresso',
+    preview: ['#140D08', '#7A4E2D'],
+    bg: '#140D08', card: '#241810', cardLight: '#322217',
+    accent: '#7A4E2D', accentLight: '#D6A477', accentDim: '#7A4E2D30',
+    text: '#FFFFFF', muted: '#BCA999', border: '#3B291C',
+    statusBg: '#140D08', navBg: '#241810',
+    premium: false,
+    onAccent: '#FFFFFF', cardBorder: false, glow: false,
   },
 } as const satisfies Record<string, Theme>;
 

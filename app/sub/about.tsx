@@ -17,6 +17,7 @@ import * as WebBrowser from 'expo-web-browser';
 import { useTheme } from '@/theme/styles';
 import { BackButton } from '@/components/ui';
 import { LINKS } from '@/lib/links';
+import { Ink, Surface, useLook } from '@/components/Surface';
 
 const ICON = require('../../assets/icon.png');
 
@@ -24,6 +25,7 @@ export default function AboutScreen() {
   const router = useRouter();
   const { S } = useTheme();
   const { T, fontFamily } = S;
+  const look = useLook('card');
 
   return (
     <SafeAreaView style={S.app} edges={['top']}>
@@ -32,39 +34,39 @@ export default function AboutScreen() {
         <BackButton />
 
         {/* Logo card (cardGlow) */}
-        <View style={[S.cardGlow, { alignItems: 'center', padding: 28, marginBottom: 16 }]}>
+        <Surface style={{ alignItems: 'center', padding: 28, marginBottom: 16 }}>
           <Image
             source={ICON}
             style={{ width: 72, height: 72, borderRadius: 18, marginBottom: 12 }}
           />
-          <Text style={{ fontSize: 22, fontWeight: '900', color: T.text, letterSpacing: -0.4, fontFamily }}>
+          <Ink style={{ fontSize: 22, fontWeight: '900', letterSpacing: -0.4 }}>
             MedNotes
-          </Text>
-          <Text style={{ fontSize: 12, color: T.muted, marginTop: 4, fontFamily }}>
+          </Ink>
+          <Ink muted style={{ fontSize: 12, marginTop: 4 }}>
             Version 1.0.0
-          </Text>
-        </View>
+          </Ink>
+        </Surface>
 
         {/* Mission */}
-        <View style={S.card}>
-          <Text style={{ fontSize: 14, color: T.text, lineHeight: 25, fontFamily }}>
+        <Surface style={{ padding: 16, marginBottom: 12 }}>
+          <Ink style={{ fontSize: 14, lineHeight: 25 }}>
             MedNotes is a study companion for medical students: clear, well-organised notes you can read anywhere, with your place and progress remembered for you.
-          </Text>
-        </View>
+          </Ink>
+        </Surface>
 
         {/* Read more → opens the full About page in the browser */}
-        <View style={[S.card, { marginTop: 16 }]}>
-          <Text style={{ fontSize: 14, color: T.text, lineHeight: 25, fontFamily }}>
+        <Surface style={{ padding: 16, marginTop: 4 }}>
+          <Ink style={{ fontSize: 14, lineHeight: 25 }}>
             Read more{' '}
             <Text
               onPress={() => WebBrowser.openBrowserAsync(LINKS.aboutPage)}
-              style={{ color: T.accent, textDecorationLine: 'underline', fontWeight: '700' }}
+              style={{ color: look.colored ? look.fg : T.accent, textDecorationLine: 'underline', fontWeight: '700' }}
             >
               here
             </Text>
             .
-          </Text>
-        </View>
+          </Ink>
+        </Surface>
 
         <Text
           style={{

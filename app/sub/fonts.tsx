@@ -15,12 +15,15 @@ import { useTheme } from '@/theme/styles';
 import { BackButton } from '@/components/ui';
 import { FONTS } from '@/theme/fonts';
 import { usePremiumGate } from '@/hooks/usePremiumGate';
+import { Ink, Surface, useLook } from '@/components/Surface';
 
 export default function FontsScreen() {
   const router = useRouter();
   const { S, fontId, setFontId } = useTheme();
   const { T, fontFamily } = S;
   const { isPremium, openPaywall } = usePremiumGate();
+  const look = useLook('card');
+  const mark = look.colored ? look.fg : T.accent;
 
   function handleSelect(id: string, locked: boolean) {
     if (locked) {
@@ -54,40 +57,32 @@ export default function FontsScreen() {
             <Pressable
               key={f.id}
               onPress={() => handleSelect(f.id, locked)}
-              style={({ pressed }) => ([
-                S.card,
-                {
-                  flexDirection: 'row',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                  borderWidth: active ? 1.5 : 1,
-                  borderColor: active ? T.accent : T.border,
-                  opacity: pressed ? 0.85 : 1,
-                },
-              ])}
+              style={({ pressed }) => ({ marginBottom: 12, opacity: pressed ? 0.85 : 1 })}
               accessibilityRole="button"
               accessibilityLabel={`Select ${f.label} font${locked ? ' (premium)' : ''}`}
             >
+              <Surface style={{ borderRadius: 16, padding: 16, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
+                borderWidth: active ? 2 : 1, borderColor: active ? mark : look.colored ? 'transparent' : T.border }}>
               <View style={{ flex: 1 }}>
-                <Text
+                <Ink
                   style={{
                     fontSize: 18, fontWeight: '700',
-                    color: T.text, fontFamily: familyName,
+                    fontFamily: familyName,
                   }}
                 >
                   {f.label}
-                </Text>
-                <Text
+                </Ink>
+                <Ink muted
                   style={{
-                    fontSize: 12, color: T.muted, marginTop: 2,
+                    fontSize: 12, marginTop: 2,
                     fontFamily: familyName,
                   }}
                 >
                   The quick brown fox jumps over the lazy dog
-                </Text>
+                </Ink>
               </View>
               {active ? (
-                <Ionicons name="checkmark" size={20} color={T.accent} />
+                <Ionicons name="checkmark" size={20} color={mark} />
               ) : locked ? (
                 // PRO badge stacked above the lock, pinned to the right edge so
                 // it lines up identically on every tile regardless of name width.
@@ -103,9 +98,10 @@ export default function FontsScreen() {
                       PRO
                     </Text>
                   </View>
-                  <Ionicons name="lock-closed" size={15} color={T.muted} />
+                  <Ionicons name="lock-closed" size={15} color={look.subFg} />
                 </View>
               ) : null}
+              </Surface>
             </Pressable>
           );
         })}

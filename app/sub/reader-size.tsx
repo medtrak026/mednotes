@@ -7,6 +7,7 @@ import { OptionRow } from '@/components/OptionRow';
 import { ReaderPreview } from '@/components/ReaderPreview';
 import { useReaderPrefs } from '@/hooks/useReaderPrefs';
 import { READER_SIZES } from '@/lib/reader';
+import { Ink } from '@/components/Surface';
 
 export default function ReaderSizeScreen() {
   const { S } = useTheme();
@@ -21,9 +22,9 @@ export default function ReaderSizeScreen() {
         <ReaderPreview />
         {READER_SIZES.map((s) => (
           <OptionRow key={s.id} active={sizeId === s.id} onPress={() => setSizeId(s.id)}>
-            <Text style={{ fontSize: s.px, fontWeight: '700', color: T.text, fontFamily }}>
+            <Ink style={{ fontSize: s.px, fontWeight: '700' }}>
               {s.label}{s.id === 'medium' ? '  (default)' : ''}
-            </Text>
+            </Ink>
           </OptionRow>
         ))}
       </ScrollView>

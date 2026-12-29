@@ -16,11 +16,6 @@ import { secureStorage as AsyncStorage } from '@/lib/secureStorage';
 
 const PREFIX = 'mednotes:';
 
-// In-memory copy of every setting that has been read or written this session. A screen that
-// mounts later (e.g. the note reader) starts with the REAL saved value on its very first render
-// instead of the default + an async read, which is what made the reader flash.
-const memCache = new Map<string, unknown>();
-
 // Module-level subscribers keyed by storage key. Every hook instance for the
 // same key registers here, so when ANY instance updates the value, all the
 // others update their in-memory state immediately. Without this, two screens
@@ -44,9 +39,9 @@ export function usePersistentSetting<T>(
   key: string,
   fallback: T
 ): [T, (next: T | ((prev: T) => T)) => void, boolean] {
+  const [value, setValue] = useState<T>(fallback);
+  const [loaded, setLoaded] = useState(false);
   const fullKey = PREFIX + key;
-  const [value, setValue] = useState<T>(() => (memCache.has(fullKey) ? (memCache.get(fullKey) as T) : fallback));
-  const [loaded, setLoaded] = useState(() => memCache.has(fullKey));
   const isMounted = useRef(true);
 
   // Always-current value, so `update` can resolve a functional update without
@@ -69,17 +64,13 @@ export function usePersistentSetting<T>(
   useEffect(() => {
     let cancelled = false;
     (async () => {
-      if (memCache.has(fullKey)) return; // already known this session: no storage round-trip
       try {
         const raw = await AsyncStorage.getItem(fullKey);
         if (cancelled || !isMounted.current) return;
         // If the user already wrote a value while this read was in flight, do
         // not overwrite it with the stale stored value.
-        if (!dirtyRef.current) {
-          let v: T = fallback;
-          if (raw != null) { try { v = JSON.parse(raw) as T; } catch { /* fall back */ } }
-          memCache.set(fullKey, v);
-          if (raw != null) setValue(v);
+        if (raw != null && !dirtyRef.current) {
+          try { setValue(JSON.parse(raw) as T); } catch { /* fall back */ }
         }
       } finally {
         if (!cancelled && isMounted.current) setLoaded(true);
@@ -93,7 +84,6 @@ export function usePersistentSetting<T>(
       // A value pushed from another instance is authoritative; mark dirty so a
       // still-pending initial read on this instance cannot overwrite it.
       dirtyRef.current = true;
-      memCache.set(fullKey, v);
       if (isMounted.current) setValue(v as T);
     };
     listenerRef.current = listener;
@@ -110,7 +100,6 @@ export function usePersistentSetting<T>(
         ? (next as (p: T) => T)(valueRef.current)
         : next;
       dirtyRef.current = true;
-      memCache.set(fullKey, resolved);
       valueRef.current = resolved;
       setValue(resolved);
       AsyncStorage.setItem(fullKey, JSON.stringify(resolved)).catch(() => { /* non-fatal */ });

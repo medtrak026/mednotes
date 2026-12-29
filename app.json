@@ -20,12 +20,16 @@
     },
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "com.mednotesgh.app"
+      "bundleIdentifier": "com.mednotesgh.app",
+      "infoPlist": {
+        "NSAlarmKitUsageDescription": "MedNotes uses alarms to ring at the times you choose."
+      }
     },
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#0D9488"
+        "backgroundColor": "#0D9488",
+        "monochromeImage": "./assets/adaptive-icon.png"
       },
       "package": "com.mednotesgh.app",
       "backgroundColor": "#000000",
@@ -41,7 +45,43 @@
           "imageWidth": 280,
           "resizeMode": "contain"
         }
-      ]
+      ],
+      [
+        "@react-native-google-signin/google-signin",
+        {
+          "iosUrlScheme": "com.googleusercontent.apps.REPLACE_WITH_IOS_CLIENT_ID"
+        }
+      ],
+      "expo-iap",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "minSdkVersion": 24,
+            "compileSdkVersion": 36,
+            "targetSdkVersion": 36
+          },
+          "ios": {
+            "deploymentTarget": "15.1"
+          }
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow MedNotes to access your photos so you can set a profile picture.",
+          "cameraPermission": false,
+          "microphonePermission": false
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/notification-icon.png",
+          "color": "#0D9488"
+        }
+      ],
+      "expo-asset"
     ],
     "extra": {
       "router": {},

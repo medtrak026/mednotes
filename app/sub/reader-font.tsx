@@ -7,6 +7,7 @@ import { OptionRow } from '@/components/OptionRow';
 import { ReaderPreview } from '@/components/ReaderPreview';
 import { useReaderPrefs } from '@/hooks/useReaderPrefs';
 import { READER_FONTS } from '@/lib/reader';
+import { Ink } from '@/components/Surface';
 
 export default function ReaderFontScreen() {
   const { S } = useTheme();
@@ -21,8 +22,8 @@ export default function ReaderFontScreen() {
         <ReaderPreview />
         {READER_FONTS.map((f) => (
           <OptionRow key={f.id} active={fontId === f.id} onPress={() => setFontId(f.id)}>
-            <Text style={{ fontSize: 18, color: T.text, fontFamily: f.faces?.bold, fontWeight: f.faces ? undefined : '700' }}>{f.label}</Text>
-            <Text style={{ fontSize: 13, color: T.muted, marginTop: 2, fontFamily: f.faces?.regular }}>{f.description}</Text>
+            <Ink style={{ fontSize: 18, fontFamily: f.faces?.bold, fontWeight: f.faces ? undefined : '700' }}>{f.label}</Ink>
+            <Ink muted style={{ fontSize: 13, marginTop: 2, fontFamily: f.faces?.regular }}>{f.description}</Ink>
           </OptionRow>
         ))}
       </ScrollView>

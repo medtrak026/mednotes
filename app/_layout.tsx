@@ -3,7 +3,7 @@
 import 'react-native-gesture-handler';
 import { Platform } from 'react-native';
 import { useCallback, useEffect } from 'react';
-import { Stack } from 'expo-router';
+import { Stack, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -14,8 +14,15 @@ import { ThemeProvider, useTheme } from '@/theme/styles';
 import { THEMES, DEFAULT_THEME, type ThemeId } from '@/theme/themes';
 import { DEFAULT_FONT_ID, FONTS } from '@/theme/fonts';
 import { usePersistentSetting } from '@/hooks/usePersistentSetting';
+import { usePremiumEnforcer } from '@/hooks/usePremiumEnforcer';
+import { warmUpApi } from '@/services/api';
+import { refreshManifest } from '@/lib/manifest';
 import { READER_FONTS } from '@/lib/reader';
-import { useReaderPrefs } from '@/hooks/useReaderPrefs';
+import { useCardPrefs } from '@/lib/cardPrefs';
+import { useThemeMode } from '@/hooks/useThemeMode';
+import { CompanionLayer } from '@/components/companion/CompanionLayer';
+import { setupChannels, attachNotificationActionHandler } from '@/services/notifications';
+import { removeOldReminder, requestFirstRunPermissions } from '@/lib/firstRunPermissions';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 const NEUTRAL_BG = '#000000';
@@ -29,6 +36,16 @@ function isLightColour(hex: string): boolean {
 
 function AppShell() {
   const { S } = useTheme();
+  const router = useRouter();
+  usePremiumEnforcer();
+  useEffect(() => {
+    void setupChannels();
+    const sub = attachNotificationActionHandler(({ title, message }) => {
+      router.push({ pathname: '/sub/alarm', params: { title: title ?? 'MedNotes Alarm', message: message ?? '' } });
+    });
+    void removeOldReminder().then(requestFirstRunPermissions);
+    return () => { sub.remove(); };
+  }, [router]);
   useEffect(() => {
     if (Platform.OS !== 'android') return;
     let cancelled = false;
@@ -46,22 +63,28 @@ function AppShell() {
   return (
     <>
       <StatusBar style={isLightColour(S.T.bg) ? 'dark' : 'light'} />
-      <Stack screenOptions={{ headerShown: false, animation: 'fade', contentStyle: { backgroundColor: S.T.bg } }} />
+      <CompanionLayer>
+        <Stack screenOptions={{ headerShown: false, animation: 'fade', contentStyle: { backgroundColor: S.T.bg } }} />
+      </CompanionLayer>
     </>
   );
 }
 
 export default function RootLayout() {
+  // Wake the server in the background so the first sign-in tap is not slow.
+  useEffect(() => { warmUpApi(); void refreshManifest(); }, []);
   const fontAssets = FONTS.reduce<Record<string, number>>((acc, f) => { Object.assign(acc, f.fontFiles); return acc; }, {});
   READER_FONTS.forEach((f) => Object.assign(fontAssets, f.files));
   const [fontsLoaded, fontsError] = useFonts(fontAssets);
   const [themeId, , themeLoaded] = usePersistentSetting<ThemeId>('themeId', DEFAULT_THEME);
   const [fontId, , fontLoaded] = usePersistentSetting<string>('fontId', DEFAULT_FONT_ID);
 
-  // Reader prefs are read here, while the splash is still showing, so the reader opens with them ready.
-  const { loaded: readerPrefsLoaded } = useReaderPrefs();
+  // Saved card colours, style and sort are read before the splash goes, so nothing flashes on screen.
+  const { loaded: cardsLoaded } = useCardPrefs();
 
-  const ready = (fontsLoaded || fontsError) && themeLoaded && fontLoaded && readerPrefsLoaded;
+  const { loaded: modeLoaded } = useThemeMode();
+
+  const ready = (fontsLoaded || fontsError) && themeLoaded && fontLoaded && cardsLoaded && modeLoaded;
   const onLayoutRootView = useCallback(() => { if (ready) SplashScreen.hideAsync().catch(() => {}); }, [ready]);
   if (!ready) return null;
 
